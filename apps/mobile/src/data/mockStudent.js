@@ -1,0 +1,36 @@
+export const mockStudentData = {
+  profile: {
+    id: "",
+    roll_number: "",
+    full_name: "",
+    name: "",
+    department_code: "",
+    branch: "",
+    current_sem: 0,
+    semester: 0,
+    batch: "",
+    email: "",
+    mobile_number: "",
+    dob: "",
+    section: "",
+  },
+  attendance: {
+    overallPercentage: 0,
+    attendedClasses: 0,
+    totalClasses: 0,
+    subjectBreakdown: [],
+  },
+  academics: {
+    cgpa: 0,
+    sgpa: 0,
+    backlogs: 0,
+    semesterRecords: [],
+  },
+  fees: {
+    status: "Paid",
+    totalDue: 0,
+    dueDate: "-",
+    breakdown: [],
+  },
+  notices: [],
+};
