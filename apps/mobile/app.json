@@ -1,27 +1,30 @@
 {
   "expo": {
-    "name": "IIM",
+    "name": "ICMS",
     "slug": "iim",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "icon": "./assets/imms-logo.png",
+    "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/imms-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#000000"
+      "backgroundColor": "#F7F6FA"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundColor": "#000000"
+        "foregroundImage": "./assets/imms-logo.png",
+        "backgroundColor": "#ECE2FB"
       },
-      "package": "com.techno.iim"
+      "package": "com.campus.imms"
     },
     "extra": {
       "eas": {
         "projectId": "f1be0777-98f6-4372-9389-38333f30c25e"
       }
+    },
+    "ios": {
+      "bundleIdentifier": "com.campus.imms"
     }
   }
 }
