@@ -2,6 +2,11 @@
 .env
 .env*.local
 
+# Logs & Temp
+*.log
+logs/
+*.tmp
+
 # Node / Expo
 node_modules/
 .expo/

@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "ICMS",
+    "slug": "iim",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/imms-logo.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/imms-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F7F6FA"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/imms-logo.png",
+        "backgroundColor": "#ECE2FB"
+      },
+      "package": "com.campus.imms"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f1be0777-98f6-4372-9389-38333f30c25e"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.campus.imms"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}

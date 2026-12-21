@@ -1,0 +1,16 @@
+{
+  "name": "iim-smart-campus",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix apps/mobile run web",
+    "backend": "python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --app-dir backend",
+    "mobile:start": "npm --prefix apps/mobile run start",
+    "mobile:web": "npm --prefix apps/mobile run web",
+    "mobile:android": "npm --prefix apps/mobile run android",
+    "mobile:ios": "npm --prefix apps/mobile run ios"
+  },
+  "dependencies": {
+    "expo": "^58.1.4"
+  }
+}
