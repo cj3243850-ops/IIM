@@ -4,6 +4,7 @@ import {
   BackHandler,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -48,38 +49,65 @@ function isDarkViewport(bgColor) {
 }
 
 if (Platform.OS !== "web") {
-  SplashScreen.preventAutoHideAsync().catch(() => {});
+  try {
+    SplashScreen.preventAutoHideAsync().catch(() => {});
+  } catch {
+    // Ignore if already prevented or unsupported
+  }
+}
+
+async function hideSplashSafely() {
+  if (Platform.OS === "web") return;
+  try {
+    await SplashScreen.hideAsync();
+  } catch {
+    // Ignore if already hidden or unavailable
+  }
 }
 
 class RootErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, errorMessage: "" };
+    this.state = { hasError: false, errorMessage: "", errorStack: "" };
   }
 
   static getDerivedStateFromError(error) {
     return {
       hasError: true,
-      errorMessage: error?.message || "Unexpected rendering error.",
+      errorMessage: error?.message || String(error || "Unexpected rendering error."),
+      errorStack: error?.stack || "",
     };
   }
 
-  componentDidCatch() {
-    if (Platform.OS !== "web") {
-      SplashScreen.hideAsync().catch(() => {});
-    }
+  componentDidCatch(error, errorInfo) {
+    const compStack = errorInfo?.componentStack ? `\n\nComponent Stack:${errorInfo.componentStack}` : "";
+    const rawStack = error?.stack || this.state.errorStack || "";
+    this.setState({
+      errorMessage: error?.message || String(error || "Unexpected rendering error."),
+      errorStack: `${rawStack}${compStack}`.trim(),
+    });
+    hideSplashSafely();
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        <View style={styles.fallbackWrap}>
+        <View style={styles.errorScreen}>
           <Text style={styles.fallbackTitle}>Unable to Render Screen</Text>
-          <Text style={styles.fallbackSub}>{this.state.errorMessage}</Text>
+          <Text style={styles.errorMsgText} selectable>
+            {this.state.errorMessage}
+          </Text>
+          {this.state.errorStack ? (
+            <ScrollView style={styles.errorStackBox} contentContainerStyle={styles.errorStackContent}>
+              <Text style={styles.errorStackText} selectable>
+                {this.state.errorStack}
+              </Text>
+            </ScrollView>
+          ) : null}
           <TouchableOpacity
             style={styles.logoutBtn}
             onPress={() => {
-              this.setState({ hasError: false, errorMessage: "" });
+              this.setState({ hasError: false, errorMessage: "", errorStack: "" });
               if (typeof this.props.onReset === "function") {
                 this.props.onReset();
               }
@@ -177,9 +205,11 @@ function AppContent({ onRootLayout }) {
 
   useEffect(() => {
     mountedRef.current = true;
-    if (Platform.OS !== "web") {
-      SplashScreen.hideAsync().catch(() => {});
-    }
+    hideSplashSafely();
+    const splashFailsafe = setTimeout(() => {
+      hideSplashSafely();
+    }, 450);
+
     apiClient.setOnSessionExpired(() => {
       if (!mountedRef.current) return;
       setCurrentUser(null);
@@ -194,23 +224,34 @@ function AppContent({ onRootLayout }) {
       if (mountedRef.current) setIsBooting(false);
     }, 1500);
 
-    (async () => {
-      const [accounts, restored] = await Promise.all([
-        loadSavedAccounts(),
-        authService.restoreSession().catch(() => null),
+    const withBootTimeout = (promise, ms = 6000, fallbackVal = null) =>
+      Promise.race([
+        promise.catch(() => fallbackVal),
+        new Promise((resolve) => setTimeout(() => resolve(fallbackVal), ms)),
       ]);
-      if (!mountedRef.current) return;
-      setSavedAccounts(accounts);
-      if (restored?.user) {
-        const normUser = normalizeSessionUser(restored.user, restored);
-        setCurrentUser(normUser);
-        setActiveTab("home");
-        loadRolePortalData(normUser);
+
+    (async () => {
+      try {
+        const [accounts, restored] = await Promise.all([
+          withBootTimeout(loadSavedAccounts(), 3000, []),
+          withBootTimeout(authService.restoreSession(), 6000, null),
+        ]);
+        if (!mountedRef.current) return;
+        setSavedAccounts(Array.isArray(accounts) ? accounts : []);
+        if (restored?.user) {
+          const normUser = normalizeSessionUser(restored.user, restored);
+          setCurrentUser(normUser);
+          setActiveTab("home");
+          loadRolePortalData(normUser);
+        }
+      } catch {
+        // Gracefully fall back to Login screen on any bootstrap storage/network error
       }
     })();
 
     return () => {
       mountedRef.current = false;
+      clearTimeout(splashFailsafe);
       clearTimeout(minTimer);
       if (portalAbortRef.current) portalAbortRef.current.abort();
       apiClient.setOnSessionExpired(null);
@@ -349,7 +390,7 @@ function AppContent({ onRootLayout }) {
         sessionState={{ savedAccounts }}
         onRemoveSavedAccount={handleRemoveSavedAccount}
       />,
-      "#000000"
+      "#EFEAF8"
     );
   }
 
@@ -515,9 +556,7 @@ function AppContent({ onRootLayout }) {
 
 export default function App() {
   const handleRootLayout = useCallback(() => {
-    if (Platform.OS !== "web") {
-      SplashScreen.hideAsync().catch(() => {});
-    }
+    hideSplashSafely();
   }, []);
 
   return (
@@ -571,10 +610,44 @@ const styles = StyleSheet.create({
   },
   fallbackWrap: {
     flex: 1,
+    width: "100%",
+    backgroundColor: "#F7F6FA",
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
     gap: 12,
+  },
+  errorScreen: {
+    flex: 1,
+    width: "100%",
+    backgroundColor: "#F7F6FA",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 32,
+    gap: 12,
+  },
+  errorMsgText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#B91C1C",
+    textAlign: "center",
+  },
+  errorStackBox: {
+    width: "100%",
+    maxHeight: 240,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E4E4E7",
+  },
+  errorStackContent: {
+    padding: 12,
+  },
+  errorStackText: {
+    fontSize: 11,
+    color: "#27272A",
+    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
   },
   fallbackTitle: { fontSize: 18, fontWeight: "800", color: "#09090B", textAlign: "center" },
   fallbackSub: { fontSize: 13, color: "#52525B", textAlign: "center" },

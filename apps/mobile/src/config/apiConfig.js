@@ -29,7 +29,15 @@ const resolveHost = () => {
   return '';
 };
 
-const envApiUrl = stripTrailingSlash(process.env.EXPO_PUBLIC_API_URL);
+const normalizeBaseUrl = (url) => {
+  const clean = String(url || '').trim().replace(/\/+$/, '');
+  if (/^https?:\/\/[^/\s]+/i.test(clean)) {
+    return clean;
+  }
+  return '';
+};
+
+const envApiUrl = normalizeBaseUrl(process.env.EXPO_PUBLIC_API_URL);
 
 export const SERVER_IP = resolveHost();
 export const BASE_URL = envApiUrl || DEFAULT_PRODUCTION_URL;

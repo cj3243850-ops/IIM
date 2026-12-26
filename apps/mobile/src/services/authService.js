@@ -36,13 +36,13 @@ export const authService = {
   },
 
   async restoreSession() {
-    const { accessToken, refreshToken } = await tokenManager.hydrate();
-    if (!accessToken && !refreshToken) {
-      return null;
-    }
-
     try {
-      const me = await apiClient.get('/api/v1/auth/me', { timeoutMs: 8000 });
+      const { accessToken, refreshToken } = await tokenManager.hydrate();
+      if (!accessToken && !refreshToken) {
+        return null;
+      }
+
+      const me = await apiClient.get('/api/v1/auth/me', { timeoutMs: 6000 });
       const updatedToken = tokenManager.getAccessToken();
       await tokenManager.setTokens({ role: me?.role, user: me });
       return {
@@ -52,7 +52,7 @@ export const authService = {
         user: me,
       };
     } catch {
-      await tokenManager.clearSession();
+      await tokenManager.clearSession().catch(() => {});
       return null;
     }
   },

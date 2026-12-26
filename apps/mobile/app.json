@@ -13,11 +13,6 @@
       },
       "package": "com.campus.imms"
     },
-    "extra": {
-      "eas": {
-        "projectId": "f1be0777-98f6-4372-9389-38333f30c25e"
-      }
-    },
     "ios": {
       "bundleIdentifier": "com.campus.imms"
     },
@@ -32,6 +27,12 @@
           "backgroundColor": "#F7F6FA"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b3e585ff-24c8-427a-9101-4d6a1cf9629e"
+      }
+    },
+    "owner": "punittrivedi04s-team"
   }
 }

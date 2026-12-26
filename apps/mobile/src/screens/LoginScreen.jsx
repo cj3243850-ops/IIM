@@ -5,13 +5,10 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StatusBar,
   Animated,
   Easing,
-  useWindowDimensions,
 } from "react-native";
 import Svg, {
   Path,
@@ -26,15 +23,6 @@ import Svg, {
 } from "react-native-svg";
 import { formatLoginTime } from "../services/portalService";
 import { USE_NATIVE_DRIVER, useResponsiveLayout } from "../utils/responsive";
-
-const FlowSvgRect = React.forwardRef(({ collapsable: _collapsable, ...props }, ref) => (
-  <Rect ref={ref} {...props} />
-));
-
-const AnimatedSvgRect =
-  Platform.OS === "web"
-    ? Animated.createAnimatedComponent(FlowSvgRect)
-    : Animated.createAnimatedComponent(Rect);
 
 const ORGANIC_PANEL_PATH =
   "M 0 56 " +
@@ -198,26 +186,19 @@ export default function LoginScreen({
     );
   });
 
-  const heroFade = useRef(new Animated.Value(0)).current;
-  const heroSlide = useRef(new Animated.Value(-14)).current;
-  const sheetSlide = useRef(new Animated.Value(40)).current;
+  const heroFade = useRef(new Animated.Value(1)).current;
+  const heroSlide = useRef(new Animated.Value(-8)).current;
+  const sheetSlide = useRef(new Animated.Value(20)).current;
   const floatA = useRef(new Animated.Value(0)).current;
   const floatB = useRef(new Animated.Value(0)).current;
-  const flowWave = useRef(new Animated.Value(0)).current;
   const formFade = useRef(new Animated.Value(1)).current;
   const actionScale = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(heroFade, {
-        toValue: 1,
-        duration: 480,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
       Animated.timing(heroSlide, {
         toValue: 0,
-        duration: 480,
+        duration: 420,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
@@ -262,18 +243,7 @@ export default function LoginScreen({
         }),
       ])
     ).start();
-
-    const flowLoop = Animated.loop(
-      Animated.timing(flowWave, {
-        toValue: 1,
-        duration: 2800,
-        easing: Easing.linear,
-        useNativeDriver: false,
-      })
-    );
-    flowLoop.start();
-    return () => flowLoop.stop();
-  }, [heroFade, heroSlide, sheetSlide, floatA, floatB, flowWave]);
+  }, [heroSlide, sheetSlide, floatA, floatB]);
 
   const setAuthMode = (nextMode) => {
     if (nextMode === mode) return;
@@ -371,13 +341,8 @@ export default function LoginScreen({
     setInfo("Saved email filled. Enter password to sign in.");
   };
 
-  const w = Math.max(320, frameWidth || 390);
   const driftA = floatA.interpolate({ inputRange: [0, 1], outputRange: [0, -6] });
   const driftB = floatB.interpolate({ inputRange: [0, 1], outputRange: [0, 6] });
-  const flowBeamX = flowWave.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-150, w + 90],
-  });
 
   const heroMinHeight = isShortScreen
     ? Math.max(200, Math.round(height * 0.29))
@@ -386,11 +351,7 @@ export default function LoginScreen({
   const panelMinHeight = isShortScreen ? 344 : 404;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.root}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <StatusBar barStyle="dark-content" backgroundColor="#EFEAF8" />
+    <View style={styles.root}>
 
       <Svg
         width="100%"
@@ -551,8 +512,8 @@ export default function LoginScreen({
 
               <Path d={BOTTOM_DOME_BUTTON_PATH} fill="url(#blackGlassDomeGrad)" />
 
-              <AnimatedSvgRect
-                x={flowBeamX}
+              <Rect
+                x={125}
                 y={354}
                 width={140}
                 height={74}
@@ -793,7 +754,7 @@ export default function LoginScreen({
           </Animated.View>
         </Animated.View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
