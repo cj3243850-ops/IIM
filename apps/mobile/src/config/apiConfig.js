@@ -1,33 +1,4 @@
-import { Platform } from 'react-native';
-import Constants from 'expo-constants';
-
 export const DEFAULT_PRODUCTION_URL = 'https://iim-vjfh.onrender.com';
-export const SERVER_PORT = '8000';
-
-const stripTrailingSlash = (url) => String(url || '').trim().replace(/\/+$/, '');
-
-const resolveHost = () => {
-  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location) {
-    const hostname = window.location.hostname;
-    if (hostname) {
-      return hostname;
-    }
-  }
-
-  const hostUri =
-    Constants?.expoConfig?.hostUri ||
-    Constants?.manifest?.debuggerHost ||
-    Constants?.manifest2?.extra?.expoGo?.debuggerHost;
-
-  if (hostUri) {
-    const detectedIp = String(hostUri).split(':')[0];
-    if (detectedIp && detectedIp !== 'localhost' && detectedIp !== '127.0.0.1') {
-      return detectedIp;
-    }
-  }
-
-  return '';
-};
 
 const normalizeBaseUrl = (url) => {
   const clean = String(url || '').trim().replace(/\/+$/, '');
@@ -39,7 +10,6 @@ const normalizeBaseUrl = (url) => {
 
 const envApiUrl = normalizeBaseUrl(process.env.EXPO_PUBLIC_API_URL);
 
-export const SERVER_IP = resolveHost();
 export const BASE_URL = envApiUrl || DEFAULT_PRODUCTION_URL;
 
 export const API_ENDPOINTS = {
