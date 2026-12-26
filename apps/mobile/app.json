@@ -6,6 +6,11 @@
     "orientation": "portrait",
     "icon": "./assets/imms-logo.png",
     "userInterfaceStyle": "light",
+    "updates": {
+      "enabled": false,
+      "checkAutomatically": "NEVER",
+      "fallbackToCacheTimeout": 0
+    },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/imms-logo.png",

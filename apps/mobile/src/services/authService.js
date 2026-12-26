@@ -42,7 +42,7 @@ export const authService = {
         return null;
       }
 
-      const me = await apiClient.get('/api/v1/auth/me', { timeoutMs: 6000 });
+      const me = await apiClient.get('/api/v1/auth/me', { timeoutMs: 5000 });
       const updatedToken = tokenManager.getAccessToken();
       await tokenManager.setTokens({ role: me?.role, user: me });
       return {

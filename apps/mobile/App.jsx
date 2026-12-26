@@ -56,12 +56,19 @@ if (Platform.OS !== "web") {
   }
 }
 
+let splashHideDone = false;
+
 async function hideSplashSafely() {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === "web" || splashHideDone) return;
   try {
-    await SplashScreen.hideAsync();
+    await Promise.race([
+      SplashScreen.hideAsync(),
+      new Promise((resolve) => setTimeout(resolve, 600)),
+    ]);
   } catch {
     // Ignore if already hidden or unavailable
+  } finally {
+    splashHideDone = true;
   }
 }
 
@@ -234,7 +241,7 @@ function AppContent({ onRootLayout }) {
       try {
         const [accounts, restored] = await Promise.all([
           withBootTimeout(loadSavedAccounts(), 3000, []),
-          withBootTimeout(authService.restoreSession(), 6000, null),
+          withBootTimeout(authService.restoreSession(), 5000, null),
         ]);
         if (!mountedRef.current) return;
         setSavedAccounts(Array.isArray(accounts) ? accounts : []);
