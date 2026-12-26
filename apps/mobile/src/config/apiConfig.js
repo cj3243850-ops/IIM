@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
+export const DEFAULT_PRODUCTION_URL = 'https://iim-vjfh.onrender.com';
 export const SERVER_PORT = '8000';
 
 const stripTrailingSlash = (url) => String(url || '').trim().replace(/\/+$/, '');
@@ -31,7 +32,7 @@ const resolveHost = () => {
 const envApiUrl = stripTrailingSlash(process.env.EXPO_PUBLIC_API_URL);
 
 export const SERVER_IP = resolveHost();
-export const BASE_URL = envApiUrl || (SERVER_IP ? `http://${SERVER_IP}:${SERVER_PORT}` : '');
+export const BASE_URL = envApiUrl || DEFAULT_PRODUCTION_URL;
 
 export const API_ENDPOINTS = {
   LOGIN: `${BASE_URL}/api/v1/auth/login`,
