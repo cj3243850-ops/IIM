@@ -6,11 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/imms-logo.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/imms-logo.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F7F6FA"
-    },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/imms-logo.png",
@@ -27,7 +22,16 @@
       "bundleIdentifier": "com.campus.imms"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/imms-logo.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F7F6FA"
+        }
+      ]
     ]
   }
 }

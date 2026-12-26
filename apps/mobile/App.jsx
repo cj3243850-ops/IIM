@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import * as SplashScreen from "expo-splash-screen";
 import LoginScreen from "./src/screens/LoginScreen";
 import LoadingScreen from "./src/screens/LoadingScreen";
 import { authService } from "./src/services/authService";
@@ -46,7 +47,54 @@ function isDarkViewport(bgColor) {
   return normalized === "#000000" || normalized === "#09090B" || normalized === "#0D0D12";
 }
 
-export default function App() {
+if (Platform.OS !== "web") {
+  SplashScreen.preventAutoHideAsync().catch(() => {});
+}
+
+class RootErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, errorMessage: "" };
+  }
+
+  static getDerivedStateFromError(error) {
+    return {
+      hasError: true,
+      errorMessage: error?.message || "Unexpected rendering error.",
+    };
+  }
+
+  componentDidCatch() {
+    if (Platform.OS !== "web") {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View style={styles.fallbackWrap}>
+          <Text style={styles.fallbackTitle}>Unable to Render Screen</Text>
+          <Text style={styles.fallbackSub}>{this.state.errorMessage}</Text>
+          <TouchableOpacity
+            style={styles.logoutBtn}
+            onPress={() => {
+              this.setState({ hasError: false, errorMessage: "" });
+              if (typeof this.props.onReset === "function") {
+                this.props.onReset();
+              }
+            }}
+          >
+            <Text style={styles.logoutText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function AppContent({ onRootLayout }) {
 
   const [isBooting, setIsBooting] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
@@ -129,6 +177,9 @@ export default function App() {
 
   useEffect(() => {
     mountedRef.current = true;
+    if (Platform.OS !== "web") {
+      SplashScreen.hideAsync().catch(() => {});
+    }
     apiClient.setOnSessionExpired(() => {
       if (!mountedRef.current) return;
       setCurrentUser(null);
@@ -258,26 +309,28 @@ export default function App() {
     const dark = isDarkViewport(bgColor);
 
     return (
-      <SafeAreaProvider>
-        <View style={[styles.outerStage, { backgroundColor: bgColor }]}>
-          <StatusBar
-            hidden={false}
-            animated
-            translucent={Platform.OS === "android"}
-            backgroundColor={Platform.OS === "android" ? bgColor : undefined}
-            barStyle={dark ? "light-content" : "dark-content"}
-          />
-          <View style={[styles.portraitFrame, { backgroundColor: bgColor }]}>
-            <KeyboardAvoidingView
-              style={styles.keyboardHost}
-              behavior={Platform.OS === "ios" ? "padding" : undefined}
-              keyboardVerticalOffset={KEYBOARD_OFFSET}
-            >
-              <View style={styles.body}>{content}</View>
-            </KeyboardAvoidingView>
-          </View>
+      <View onLayout={onRootLayout} style={[styles.outerStage, { backgroundColor: bgColor }]}>
+        <StatusBar
+          hidden={false}
+          animated
+          translucent={Platform.OS === "android"}
+          backgroundColor={Platform.OS === "android" ? bgColor : undefined}
+          barStyle={dark ? "light-content" : "dark-content"}
+        />
+        <View style={[styles.portraitFrame, { backgroundColor: bgColor }]}>
+          <KeyboardAvoidingView
+            style={styles.keyboardHost}
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            keyboardVerticalOffset={KEYBOARD_OFFSET}
+          >
+            <View style={styles.body}>
+              <RootErrorBoundary onReset={handleLogout}>
+                {content}
+              </RootErrorBoundary>
+            </View>
+          </KeyboardAvoidingView>
         </View>
-      </SafeAreaProvider>
+      </View>
     );
   };
 
@@ -457,6 +510,22 @@ export default function App() {
       </TouchableOpacity>
     </View>,
     "#F7F6FA"
+  );
+}
+
+export default function App() {
+  const handleRootLayout = useCallback(() => {
+    if (Platform.OS !== "web") {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, []);
+
+  return (
+    <SafeAreaProvider>
+      <RootErrorBoundary>
+        <AppContent onRootLayout={handleRootLayout} />
+      </RootErrorBoundary>
+    </SafeAreaProvider>
   );
 }
 

@@ -1,7 +1,6 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
-export const DEFAULT_HOST = '192.168.1.6';
 export const SERVER_PORT = '8000';
 
 const stripTrailingSlash = (url) => String(url || '').trim().replace(/\/+$/, '');
@@ -12,7 +11,6 @@ const resolveHost = () => {
     if (hostname) {
       return hostname;
     }
-    return DEFAULT_HOST;
   }
 
   const hostUri =
@@ -21,19 +19,19 @@ const resolveHost = () => {
     Constants?.manifest2?.extra?.expoGo?.debuggerHost;
 
   if (hostUri) {
-    const detectedIp = hostUri.split(':')[0];
+    const detectedIp = String(hostUri).split(':')[0];
     if (detectedIp && detectedIp !== 'localhost' && detectedIp !== '127.0.0.1') {
       return detectedIp;
     }
   }
 
-  return DEFAULT_HOST;
+  return '';
 };
 
 const envApiUrl = stripTrailingSlash(process.env.EXPO_PUBLIC_API_URL);
 
 export const SERVER_IP = resolveHost();
-export const BASE_URL = envApiUrl || `http://${SERVER_IP}:${SERVER_PORT}`;
+export const BASE_URL = envApiUrl || (SERVER_IP ? `http://${SERVER_IP}:${SERVER_PORT}` : '');
 
 export const API_ENDPOINTS = {
   LOGIN: `${BASE_URL}/api/v1/auth/login`,

@@ -29,6 +29,9 @@ class ApiClient {
     if (raw.startsWith('http://') || raw.startsWith('https://')) {
       return raw;
     }
+    if (!this.baseUrl) {
+      throw new Error('Backend API URL is not configured (set EXPO_PUBLIC_API_URL).');
+    }
     return `${this.baseUrl}${raw}`;
   }
 
@@ -54,14 +57,25 @@ class ApiClient {
       }
 
       try {
-        const res = await fetch(`${this.baseUrl}/api/v1/auth/refresh`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({ refresh_token: refreshToken }),
-        });
+        if (!this.baseUrl) {
+          throw new Error('Backend API URL is not configured.');
+        }
+        const refreshAbort = new AbortController();
+        const refreshTimer = setTimeout(() => refreshAbort.abort(), 15000);
+        let res;
+        try {
+          res = await fetch(`${this.baseUrl}/api/v1/auth/refresh`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({ refresh_token: refreshToken }),
+            signal: refreshAbort.signal,
+          });
+        } finally {
+          clearTimeout(refreshTimer);
+        }
 
         if (!res.ok) {
           await tokenManager.clearSession();
@@ -110,10 +124,41 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${accessToken}`;
     }
 
-    const response = await fetch(url, {
-      ...options,
-      headers,
-    });
+    const { timeoutMs = 25000, signal: externalSignal, ...fetchRest } = options;
+    const timeoutController = new AbortController();
+    let timedOut = false;
+    const onExternalAbort = () => timeoutController.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        timeoutController.abort();
+      } else {
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+    }
+    const timerId =
+      timeoutMs > 0
+        ? setTimeout(() => {
+            timedOut = true;
+            timeoutController.abort();
+          }, timeoutMs)
+        : null;
+
+    let response;
+    try {
+      response = await fetch(url, {
+        ...fetchRest,
+        headers,
+        signal: timeoutController.signal,
+      });
+    } catch (err) {
+      if (timedOut) {
+        throw new Error('Server request timed out. Please check your connection and try again.');
+      }
+      throw err;
+    } finally {
+      if (timerId) clearTimeout(timerId);
+      if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+    }
 
     if (
       response.status === 401 &&

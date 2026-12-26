@@ -31,7 +31,10 @@ const FlowSvgRect = React.forwardRef(({ collapsable: _collapsable, ...props }, r
   <Rect ref={ref} {...props} />
 ));
 
-const AnimatedSvgRect = Animated.createAnimatedComponent(FlowSvgRect);
+const AnimatedSvgRect =
+  Platform.OS === "web"
+    ? Animated.createAnimatedComponent(FlowSvgRect)
+    : Animated.createAnimatedComponent(Rect);
 
 const ORGANIC_PANEL_PATH =
   "M 0 56 " +
