@@ -187,8 +187,8 @@ export default function LoginScreen({
   });
 
   const heroFade = useRef(new Animated.Value(1)).current;
-  const heroSlide = useRef(new Animated.Value(-8)).current;
-  const sheetSlide = useRef(new Animated.Value(20)).current;
+  const heroSlide = useRef(new Animated.Value(0)).current;
+  const sheetSlide = useRef(new Animated.Value(0)).current;
   const floatA = useRef(new Animated.Value(0)).current;
   const floatB = useRef(new Animated.Value(0)).current;
   const formFade = useRef(new Animated.Value(1)).current;
@@ -352,38 +352,39 @@ export default function LoginScreen({
 
   return (
     <View style={styles.root}>
-
-      <Svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 390 844"
-        preserveAspectRatio="none"
-        style={StyleSheet.absoluteFillObject}
-      >
-        <Defs>
-          <LinearGradient id="topGlassBg" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0%" stopColor="#EAE1FA" />
-            <Stop offset="48%" stopColor="#F5F3FA" />
-            <Stop offset="100%" stopColor="#DFF5EA" />
-          </LinearGradient>
-          <RadialGradient id="topLavenderBloom" cx="15%" cy="18%" r="60%">
-            <Stop offset="0%" stopColor="#D8C3F8" stopOpacity="0.65" />
-            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-          </RadialGradient>
-          <RadialGradient id="topMintBloom" cx="88%" cy="32%" r="58%">
-            <Stop offset="0%" stopColor="#BCEFD2" stopOpacity="0.62" />
-            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-          </RadialGradient>
-          <RadialGradient id="topSmokedVignette" cx="50%" cy="68%" r="65%">
-            <Stop offset="0%" stopColor="#262432" stopOpacity="0.09" />
-            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-          </RadialGradient>
-        </Defs>
-        <Rect x="0" y="0" width="390" height="844" fill="url(#topGlassBg)" />
-        <Rect x="0" y="0" width="390" height="844" fill="url(#topLavenderBloom)" />
-        <Rect x="0" y="0" width="390" height="844" fill="url(#topMintBloom)" />
-        <Rect x="0" y="0" width="390" height="844" fill="url(#topSmokedVignette)" />
-      </Svg>
+      <View pointerEvents="none" style={styles.bgSvgLayer}>
+        <Svg
+          width="100%"
+          height="100%"
+          viewBox="0 0 390 844"
+          preserveAspectRatio="none"
+          style={StyleSheet.absoluteFillObject}
+        >
+          <Defs>
+            <LinearGradient id="topGlassBg" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0%" stopColor="#EAE1FA" />
+              <Stop offset="48%" stopColor="#F5F3FA" />
+              <Stop offset="100%" stopColor="#DFF5EA" />
+            </LinearGradient>
+            <RadialGradient id="topLavenderBloom" cx="15%" cy="18%" r="60%">
+              <Stop offset="0%" stopColor="#D8C3F8" stopOpacity="0.65" />
+              <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </RadialGradient>
+            <RadialGradient id="topMintBloom" cx="88%" cy="32%" r="58%">
+              <Stop offset="0%" stopColor="#BCEFD2" stopOpacity="0.62" />
+              <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </RadialGradient>
+            <RadialGradient id="topSmokedVignette" cx="50%" cy="68%" r="65%">
+              <Stop offset="0%" stopColor="#262432" stopOpacity="0.09" />
+              <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </RadialGradient>
+          </Defs>
+          <Rect x="0" y="0" width="390" height="844" fill="url(#topGlassBg)" />
+          <Rect x="0" y="0" width="390" height="844" fill="url(#topLavenderBloom)" />
+          <Rect x="0" y="0" width="390" height="844" fill="url(#topMintBloom)" />
+          <Rect x="0" y="0" width="390" height="844" fill="url(#topSmokedVignette)" />
+        </Svg>
+      </View>
 
       <ScrollView
         style={styles.scroll}
@@ -455,80 +456,82 @@ export default function LoginScreen({
           style={[styles.panelWrapper, { transform: [{ translateY: sheetSlide }] }]}
         >
           <View style={[styles.panelContainer, { minHeight: panelMinHeight }]}>
-            <Svg
-              width="100%"
-              height="100%"
-              viewBox="0 0 390 426"
-              preserveAspectRatio="none"
-              style={StyleSheet.absoluteFillObject}
-            >
-              <Defs>
-                <ClipPath id="domeFlowClip">
-                  <Path d={BOTTOM_DOME_BUTTON_PATH} />
-                </ClipPath>
-                <LinearGradient id="smokedPanelBase" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0%" stopColor="#E5DCF7" stopOpacity="0.88" />
-                  <Stop offset="48%" stopColor="#ECEAF2" stopOpacity="0.78" />
-                  <Stop offset="100%" stopColor="#D8F7E2" stopOpacity="0.88" />
-                </LinearGradient>
-                <RadialGradient id="smokedTopBloom" cx="18%" cy="14%" r="72%">
-                  <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.76" />
-                  <Stop offset="55%" stopColor="#DFCEF8" stopOpacity="0.34" />
-                  <Stop offset="100%" stopColor="#18181E" stopOpacity="0.08" />
-                </RadialGradient>
-                <RadialGradient id="smokedDepthBloom" cx="84%" cy="76%" r="68%">
-                  <Stop offset="0%" stopColor="#26252F" stopOpacity="0.18" />
-                  <Stop offset="58%" stopColor="#C8F5D4" stopOpacity="0.36" />
-                  <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                </RadialGradient>
-                <LinearGradient id="blackGlassDomeGrad" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0%" stopColor="#15151C" stopOpacity="0.96" />
-                  <Stop offset="50%" stopColor="#282633" stopOpacity="0.94" />
-                  <Stop offset="100%" stopColor="#101015" stopOpacity="0.98" />
-                </LinearGradient>
-                <LinearGradient id="blackGlassShine" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.32" />
-                  <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                </LinearGradient>
-              </Defs>
+            <View pointerEvents="none" style={styles.panelSvgLayer}>
+              <Svg
+                width="100%"
+                height="100%"
+                viewBox="0 0 390 426"
+                preserveAspectRatio="none"
+                style={StyleSheet.absoluteFillObject}
+              >
+                <Defs>
+                  <ClipPath id="domeFlowClip">
+                    <Path d={BOTTOM_DOME_BUTTON_PATH} />
+                  </ClipPath>
+                  <LinearGradient id="smokedPanelBase" x1="0" y1="0" x2="1" y2="1">
+                    <Stop offset="0%" stopColor="#E5DCF7" stopOpacity="0.88" />
+                    <Stop offset="48%" stopColor="#ECEAF2" stopOpacity="0.78" />
+                    <Stop offset="100%" stopColor="#D8F7E2" stopOpacity="0.88" />
+                  </LinearGradient>
+                  <RadialGradient id="smokedTopBloom" cx="18%" cy="14%" r="72%">
+                    <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.76" />
+                    <Stop offset="55%" stopColor="#DFCEF8" stopOpacity="0.34" />
+                    <Stop offset="100%" stopColor="#18181E" stopOpacity="0.08" />
+                  </RadialGradient>
+                  <RadialGradient id="smokedDepthBloom" cx="84%" cy="76%" r="68%">
+                    <Stop offset="0%" stopColor="#26252F" stopOpacity="0.18" />
+                    <Stop offset="58%" stopColor="#C8F5D4" stopOpacity="0.36" />
+                    <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                  </RadialGradient>
+                  <LinearGradient id="blackGlassDomeGrad" x1="0" y1="0" x2="1" y2="1">
+                    <Stop offset="0%" stopColor="#15151C" stopOpacity="0.96" />
+                    <Stop offset="50%" stopColor="#282633" stopOpacity="0.94" />
+                    <Stop offset="100%" stopColor="#101015" stopOpacity="0.98" />
+                  </LinearGradient>
+                  <LinearGradient id="blackGlassShine" x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.32" />
+                    <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                  </LinearGradient>
+                </Defs>
 
-              <Path
-                d={ORGANIC_PANEL_PATH}
-                fill="url(#smokedPanelBase)"
-                stroke="rgba(255, 255, 255, 0.9)"
-                strokeWidth={1.6}
-              />
-              <Path d={ORGANIC_PANEL_PATH} fill="url(#smokedTopBloom)" />
-              <Path d={ORGANIC_PANEL_PATH} fill="url(#smokedDepthBloom)" />
+                <Path
+                  d={ORGANIC_PANEL_PATH}
+                  fill="url(#smokedPanelBase)"
+                  stroke="rgba(255, 255, 255, 0.9)"
+                  strokeWidth={1.6}
+                />
+                <Path d={ORGANIC_PANEL_PATH} fill="url(#smokedTopBloom)" />
+                <Path d={ORGANIC_PANEL_PATH} fill="url(#smokedDepthBloom)" />
 
-              <Path
-                d="M 24 22 L 106 22 L 50 184 L -28 184 Z"
-                fill="rgba(255, 255, 255, 0.22)"
-              />
-              <Path
-                d="M 126 22 L 154 22 L 98 184 L 70 184 Z"
-                fill="rgba(24, 24, 30, 0.05)"
-              />
+                <Path
+                  d="M 24 22 L 106 22 L 50 184 L -28 184 Z"
+                  fill="rgba(255, 255, 255, 0.22)"
+                />
+                <Path
+                  d="M 126 22 L 154 22 L 98 184 L 70 184 Z"
+                  fill="rgba(24, 24, 30, 0.05)"
+                />
 
-              <Path d={BOTTOM_DOME_BUTTON_PATH} fill="url(#blackGlassDomeGrad)" />
+                <Path d={BOTTOM_DOME_BUTTON_PATH} fill="url(#blackGlassDomeGrad)" />
 
-              <Rect
-                x={125}
-                y={354}
-                width={140}
-                height={74}
-                rx={36}
-                fill="url(#blackGlassShine)"
-                clipPath="url(#domeFlowClip)"
-              />
+                <Rect
+                  x={125}
+                  y={354}
+                  width={140}
+                  height={74}
+                  rx={36}
+                  fill="url(#blackGlassShine)"
+                  clipPath="url(#domeFlowClip)"
+                />
 
-              <Path
-                d={BOTTOM_DOME_RIM_PATH}
-                fill="none"
-                stroke="rgba(255, 255, 255, 0.65)"
-                strokeWidth={1.4}
-              />
-            </Svg>
+                <Path
+                  d={BOTTOM_DOME_RIM_PATH}
+                  fill="none"
+                  stroke="rgba(255, 255, 255, 0.65)"
+                  strokeWidth={1.4}
+                />
+              </Svg>
+            </View>
 
             <View pointerEvents="none" style={styles.kaachRimTop} />
 
@@ -759,11 +762,27 @@ export default function LoginScreen({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, width: "100%", minHeight: 0, backgroundColor: "#EFEAF8" },
-  scroll: { flex: 1, width: "100%", minHeight: 0 },
+  root: {
+    flex: 1,
+    width: "100%",
+    position: "relative",
+    backgroundColor: "#EFEAF8",
+    ...(Platform.OS === "web" ? { minHeight: 0 } : {}),
+  },
+  bgSvgLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 0,
+  },
+  scroll: {
+    flex: 1,
+    width: "100%",
+    zIndex: 1,
+    ...(Platform.OS === "web" ? { minHeight: 0 } : {}),
+  },
   scrollContent: { flexGrow: 1, justifyContent: "space-between", width: "100%" },
   hero: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
     minHeight: 370,
     alignItems: "center",
     justifyContent: "center",
@@ -815,13 +834,17 @@ const styles = StyleSheet.create({
     lineHeight: 40,
     letterSpacing: -0.5,
   },
-  panelWrapper: { position: "relative", width: "100%" },
+  panelWrapper: { position: "relative", width: "100%", zIndex: 2 },
   panelContainer: {
     width: "100%",
     minHeight: 416,
     position: "relative",
     backgroundColor: "transparent",
     overflow: "hidden",
+  },
+  panelSvgLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 0,
   },
   kaachRimTop: {
     position: "absolute",
@@ -833,7 +856,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.94)",
     zIndex: 4,
   },
-  panelContent: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 14, zIndex: 5 },
+  panelContent: { position: "relative", paddingHorizontal: 24, paddingTop: 24, paddingBottom: 14, zIndex: 5 },
   modeSegmentedBar: {
     flexDirection: "row",
     alignSelf: "center",

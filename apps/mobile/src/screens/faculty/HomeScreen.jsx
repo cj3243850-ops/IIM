@@ -529,14 +529,13 @@ export default function HomeScreen({
     if (typeof onNavigateTab === "function") onNavigateTab("attendance");
   };
 
-  const fade = useRef(new Animated.Value(0)).current;
-  const slide = useRef(new Animated.Value(10)).current;
+  const fade = useRef(new Animated.Value(1)).current;
+  const slide = useRef(new Animated.Value(0)).current;
   const metalSheenX = useRef(new Animated.Value(-260)).current;
 
   useEffect(() => {
     if (tab !== "home") return;
-    fade.setValue(0);
-    slide.setValue(10);
+    slide.setValue(6);
     Animated.parallel([
       Animated.timing(fade, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: USE_NATIVE_DRIVER }),
       Animated.spring(slide, { toValue: 0, damping: 18, stiffness: 190, useNativeDriver: USE_NATIVE_DRIVER }),

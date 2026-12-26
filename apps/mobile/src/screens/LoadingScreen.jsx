@@ -25,8 +25,8 @@ export default function LoadingScreen({
   const trackWidth = Math.min(220, Math.max(160, Math.round(frameWidth * 0.58)));
   const [stepIdx, setStepIdx] = useState(0);
 
-  const logoOpacity = useRef(new Animated.Value(0)).current;
-  const logoScale = useRef(new Animated.Value(0.9)).current;
+  const logoOpacity = useRef(new Animated.Value(1)).current;
+  const logoScale = useRef(new Animated.Value(0.95)).current;
   const orbitSpin = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(0.85)).current;
   const barScale = useRef(new Animated.Value(0.08)).current;
@@ -105,14 +105,14 @@ export default function LoadingScreen({
         return;
       }
       Animated.timing(screenOpacity, {
-        toValue: 0,
-        duration: 240,
+        toValue: 0.08,
+        duration: 160,
         easing: Easing.in(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }).start(() => done());
     });
 
-    const safetyTimer = setTimeout(done, durationMs + 500);
+    const safetyTimer = setTimeout(done, durationMs + 300);
 
     return () => {
       clearInterval(stepTimer);

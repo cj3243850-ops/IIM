@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Platform, useWindowDimensions } from "react-native";
+import { Dimensions, Platform, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export const APP_MAX_WIDTH = 430;
@@ -14,14 +14,17 @@ export function useResponsiveLayout() {
   const rawInsets = useSafeAreaInsets();
 
   return useMemo(() => {
-    const safeWidth = Math.max(320, width || 390);
-    const safeHeight = Math.max(480, height || 844);
+    const fallbackWin = Dimensions.get("window") || {};
+    const rawW = Number.isFinite(width) && width > 0 ? width : fallbackWin.width;
+    const rawH = Number.isFinite(height) && height > 0 ? height : fallbackWin.height;
+    const safeWidth = Number.isFinite(rawW) && rawW > 0 ? Math.max(320, rawW) : 390;
+    const safeHeight = Number.isFinite(rawH) && rawH > 0 ? Math.max(480, rawH) : 844;
     const frameWidth = Math.min(APP_MAX_WIDTH, safeWidth);
     const insets = {
-      top: Math.max(0, rawInsets?.top || 0),
-      bottom: Math.max(0, rawInsets?.bottom || 0),
-      left: Math.max(0, rawInsets?.left || 0),
-      right: Math.max(0, rawInsets?.right || 0),
+      top: Number.isFinite(rawInsets?.top) ? Math.max(0, rawInsets.top) : 0,
+      bottom: Number.isFinite(rawInsets?.bottom) ? Math.max(0, rawInsets.bottom) : 0,
+      left: Number.isFinite(rawInsets?.left) ? Math.max(0, rawInsets.left) : 0,
+      right: Number.isFinite(rawInsets?.right) ? Math.max(0, rawInsets.right) : 0,
     };
 
     const isShortScreen = safeHeight < 700;

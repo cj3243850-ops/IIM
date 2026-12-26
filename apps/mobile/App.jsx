@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
 import LoginScreen from "./src/screens/LoginScreen";
 import LoadingScreen from "./src/screens/LoadingScreen";
@@ -560,7 +560,7 @@ export default function App() {
   }, []);
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <RootErrorBoundary>
         <AppContent onRootLayout={handleRootLayout} />
       </RootErrorBoundary>
@@ -568,12 +568,14 @@ export default function App() {
   );
 }
 
+const webFlexMinZero = Platform.OS === "web" ? { minHeight: 0 } : {};
+
 const styles = StyleSheet.create({
   outerStage: {
     flex: 1,
     width: "100%",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: Platform.OS === "web" ? "center" : "flex-start",
     ...(Platform.OS === "web"
       ? {
           height: "100vh",
@@ -589,7 +591,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 430,
     alignSelf: "center",
-    minHeight: 0,
+    ...webFlexMinZero,
     ...(Platform.OS === "web"
       ? {
           height: "100%",
@@ -601,12 +603,12 @@ const styles = StyleSheet.create({
   keyboardHost: {
     flex: 1,
     width: "100%",
-    minHeight: 0,
+    ...webFlexMinZero,
   },
   body: {
     flex: 1,
     width: "100%",
-    minHeight: 0,
+    ...webFlexMinZero,
   },
   fallbackWrap: {
     flex: 1,
